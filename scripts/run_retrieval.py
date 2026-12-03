@@ -13,7 +13,9 @@ Runs, for each similarity metric:
   expression-matched  each gene competes only against genes of the same mean-expression decile: what is left
                       once overall expression level cannot help (a technical fingerprint check)
   technical only      retrieval from overall mean expression and detection rate alone (no pattern)
-and breaks the observed result down by expression breadth, tissue specificity (tau) and expression level.
+and breaks the observed result down by expression breadth, tissue specificity (tau), expression level and biotype.
+The per-gene table carries gene symbols and biotypes (Census gene table) for each gene and its top match;
+`temperature` in the JSON is the fitted softmax temperature (not the tissue-specificity tau).
 
 Writes results/rq1__<name>__<metric>.json and results/rq1__<name>__<metric>__genes.parquet.
 
@@ -33,8 +35,9 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from expressioninfo.data import RESULTS, align, gene_properties, read_measurement  # noqa: E402
+from expressioninfo.data import RESULTS, align, annotate, gene_annotation, gene_properties, read_measurement  # noqa: E402
 from expressioninfo.info import ce_lower_bound  # noqa: E402
+from expressioninfo.report import breakdown, by_biotype, top_confusions  # noqa: E402
 from expressioninfo.retrieve import METRICS, retrieve, summarize, technical_codes, transform  # noqa: E402
 
 
@@ -49,17 +52,6 @@ def bootstrap(per_gene: pd.DataFrame, n_boot: int, rng: np.random.Generator) -> 
             "bits_ce_ci95": [float(np.quantile(ce, 0.025)), float(np.quantile(ce, 0.975))]}
 
 
-def breakdown(g: pd.DataFrame, col: str, n_bins: int = 5) -> list[dict]:
-    """Observed result per quantile bin of one gene property (pointwise bits = log2 N + log2 q(true))."""
-    b = pd.qcut(g[col], n_bins, duplicates="drop")
-    rows = []
-    for k, s in g.groupby(b, observed=True):
-        rows.append({"bin": str(k), "n_genes": len(s), "top1": float((s["rank"] == 0).mean()),
-                     "top10": float((s["rank"] < 10).mean()), "median_rank": float(s["rank"].median()),
-                     "bits_ce": ce_lower_bound(s["log2_q_true"], s["n_candidates"])})
-    return rows
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--a", required=True); ap.add_argument("--b", required=True)
@@ -71,6 +63,7 @@ def main() -> None:
     ap.add_argument("--n-perm", type=int, default=20)
     ap.add_argument("--n-boot", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--census-version", default="2025-11-08", help="Census release whose gene table gives symbols and biotypes")
     ap.add_argument("--tech-detection", default="rate", choices=["rate", "nonzero"],
                     help="technical-only baseline: mean detection rate (rate), or share of samples with expression > 0 "
                          "(nonzero: the same definition in atlases without a per-cell detection rate, e.g. HPA)")
@@ -78,6 +71,11 @@ def main() -> None:
     args = ap.parse_args()
     metrics = args.metric or list(METRICS)
     rng = np.random.default_rng(args.seed)
+    try:
+        ann = gene_annotation(args.census_version)
+    except Exception as e:                                   # offline: results still valid, just without symbols
+        print(f"WARNING: no gene annotation ({e}); symbol/biotype columns stay empty")
+        ann = pd.DataFrame(columns=["symbol", "biotype", "length"])
 
     universe = pd.Index([l.strip().split(".")[0] for l in open(args.genes) if l.strip()]) if args.genes else None
     pair = align(read_measurement(args.a), read_measurement(args.b), min_frac=args.min_frac, genes=universe)
@@ -126,7 +124,10 @@ def main() -> None:
         g["bits"] = np.log2(g["n_candidates"]) + g["log2_q_true"]
         g = g.merge(matched.per_gene[["gene", "rank", "log2_q_true", "n_candidates"]].rename(
             columns={"rank": "rank_matched", "log2_q_true": "log2_q_true_matched", "n_candidates": "n_candidates_matched"}), on="gene")
+        g = annotate(g, ann)
         res["by_breadth"] = breakdown(g, "breadth"); res["by_tau"] = breakdown(g, "tau"); res["by_mean_expr"] = breakdown(g, "mean_expr")
+        res["by_biotype"] = by_biotype(g)
+        res["top_confusions"] = top_confusions(g)
 
         meta = {"name": args.name, "metric": metric, "a": args.a, "b": args.b, "align": pair.report, "n_genes": n,
                 "n_calibration_genes": int(cal_mask.sum()), "args": vars(args),

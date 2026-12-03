@@ -288,12 +288,12 @@ def main() -> None:
         cells, samples, split = select_cells(obs, args, rng)
         if cells.empty:
             raise SystemExit("no sample passes the filters; relax --min-cells / --min-donors")
-        var = exp.ms["RNA"].var.read(column_names=["soma_joinid", "feature_id", "feature_name"]).concat().to_pandas()
+        var = exp.ms["RNA"].var.read(column_names=["soma_joinid", "feature_id", "feature_name", "feature_type"]).concat().to_pandas()
         keys = [(s, h) for h in halves(args) for s in sorted(samples["sample"].unique())]
         sums, hits, counts = accumulate(exp, cells, var, keys)
 
     n_used = samples.set_index(["sample", "half"])["n_cells_used"]
-    var_df = pd.DataFrame({"feature_name": var["feature_name"].to_numpy()}, index=pd.Index(var["feature_id"].to_numpy(), name="feature_id"))
+    var_df = pd.DataFrame({"feature_name": var["feature_name"].to_numpy(), "feature_type": var["feature_type"].to_numpy()}, index=pd.Index(var["feature_id"].to_numpy(), name="feature_id"))
     for half in halves(args):
         rows = [i for i, (s, h) in enumerate(keys) if h == half]
         names = [keys[i][0] for i in rows]

@@ -43,6 +43,12 @@ primary, 10x cells into samples = cell type x tissue, and keeps samples with eno
 | expression-matched | bits left when a gene only competes against genes of the same expression decile |
 | technical only | bits from overall mean expression and detection rate alone (the technical floor) |
 | by breadth / tau / expression | which genes carry their identity |
+| by biotype | protein-coding vs lncRNA vs pseudogene |
+| top confusions | missed genes and the gene they were mistaken for (input for the paralog step) |
+
+The per-gene table (`results/rq1__<name>__<metric>__genes.parquet`) has symbol and biotype for each gene and its top
+match (Census gene table). In the JSON, `temperature` is the fitted softmax temperature; `tau` / `by_tau` always mean
+tissue specificity. Results written before this existed are upgraded in place with `python scripts/annotate_results.py`.
 
 ## RQ1, step 2: HPA single cell type vs CELLxGENE Census
 

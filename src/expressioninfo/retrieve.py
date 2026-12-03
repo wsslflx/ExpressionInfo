@@ -46,7 +46,7 @@ def technical_codes(feat_a: np.ndarray, feat_b: np.ndarray) -> tuple[np.ndarray,
     return ca.astype(np.float32), cb.astype(np.float32)
 
 
-def _block_scores(ca, cb, rows, true_idx, tau, bins):
+def _block_scores(ca, cb, rows, true_idx, temperature, bins):
     """Retrieval statistics for one block of query genes."""
     s = (ca[rows] @ cb.T).astype(np.float64)                      # block x N similarities
     r = np.arange(len(rows))
@@ -56,8 +56,9 @@ def _block_scores(ca, cb, rows, true_idx, tau, bins):
     n = np.isfinite(s).sum(1)
     greater, equal = (s > t[:, None]).sum(1), (s == t[:, None]).sum(1) - 1
     rank = greater + 0.5 * equal                                  # 0 = best; ties shared, never optimistic
-    log2q = (t / tau - logsumexp(s / tau, axis=1)) / LN2
-    return rank, log2q, n, s.argmax(1), t
+    log2q = (t / temperature - logsumexp(s / temperature, axis=1)) / LN2
+    top = s.argmax(1)
+    return rank, log2q, n, top, t, s[r, top]
 
 
 def fit_temperature(ca, cb, true_idx, cal_rows, bins=None, grid=None) -> float:
@@ -68,18 +69,18 @@ def fit_temperature(ca, cb, true_idx, cal_rows, bins=None, grid=None) -> float:
     t = s[r, true_idx[cal_rows]]
     if bins is not None:
         s = np.where(bins[None, :] == bins[true_idx[cal_rows]][:, None], s, -np.inf)
-    ce = [np.mean(logsumexp(s / tau, axis=1) - t / tau) for tau in grid]
+    ce = [np.mean(logsumexp(s / T, axis=1) - t / T) for T in grid]
     i = int(np.argmin(ce))
     lo, hi = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]   # refine around the grid minimum
     fine = np.geomspace(lo, hi, 41)
-    ce = [np.mean(logsumexp(s / tau, axis=1) - t / tau) for tau in fine]
+    ce = [np.mean(logsumexp(s / T, axis=1) - t / T) for T in fine]
     return float(fine[int(np.argmin(ce))])
 
 
 @dataclass
 class RetrievalResult:
     per_gene: pd.DataFrame      # test genes only
-    tau: float
+    temperature: float          # softmax temperature fitted on the calibration genes
     n_candidates: int
 
 
@@ -91,15 +92,16 @@ def retrieve(ca: np.ndarray, cb: np.ndarray, genes: pd.Index, cal_mask: np.ndarr
     n = len(genes)
     true_idx = np.arange(n) if true_idx is None else np.asarray(true_idx)
     cal_rows, test_rows = np.flatnonzero(cal_mask), np.flatnonzero(~cal_mask)
-    tau = fit_temperature(ca, cb, true_idx, cal_rows, bins)
+    temperature = fit_temperature(ca, cb, true_idx, cal_rows, bins)
     out = []
     for start in range(0, len(test_rows), block):
         rows = test_rows[start:start + block]
-        rank, log2q, ncand, top, t = _block_scores(ca, cb, rows, true_idx, tau, bins)
+        rank, log2q, ncand, top, t, t_top = _block_scores(ca, cb, rows, true_idx, temperature, bins)
         out.append(pd.DataFrame({"gene": genes[rows], "true_match": genes[true_idx[rows]], "rank": rank,
-                                 "log2_q_true": log2q, "n_candidates": ncand, "top_match": genes[top], "sim_true": t}))
+                                 "log2_q_true": log2q, "n_candidates": ncand, "top_match": genes[top], "sim_true": t,
+                                 "sim_top": t_top}))
     per_gene = pd.concat(out, ignore_index=True)
-    return RetrievalResult(per_gene=per_gene, tau=tau, n_candidates=n)
+    return RetrievalResult(per_gene=per_gene, temperature=temperature, n_candidates=n)
 
 
 def summarize(res: RetrievalResult) -> dict:
@@ -108,7 +110,8 @@ def summarize(res: RetrievalResult) -> dict:
     g = res.per_gene
     top1 = float((g["rank"] == 0).mean())
     n_med = int(np.median(g["n_candidates"]))
-    return {"n_test_genes": len(g), "n_candidates_median": n_med, "max_bits": float(np.log2(n_med)), "tau": res.tau,
+    return {"n_test_genes": len(g), "n_candidates_median": n_med, "max_bits": float(np.log2(n_med)),
+            "temperature": res.temperature,
             "top1": top1, "top10": float((g["rank"] < 10).mean()), "median_rank": float(g["rank"].median()),
             "mrr": float((1 / (g["rank"] + 1)).mean()),
             "bits_fano": fano_lower_bound(top1, n_med),

@@ -28,6 +28,44 @@ def strip_version(ids) -> pd.Index:
     return pd.Index([str(i).split(".")[0] for i in ids])
 
 
+def gene_annotation(version: str = "2025-11-08", path: str | Path | None = None) -> pd.DataFrame:
+    """Gene symbol, Ensembl biotype and length per Ensembl ID (version-stripped), from the Census gene table of that
+    release. Cached in data/raw/ after the first (small, 61k-row) read."""
+    path = Path(path) if path else DATA_RAW / f"census_{version}_genes.parquet"
+    if not path.exists():
+        import cellxgene_census
+        with cellxgene_census.open_soma(census_version=version) as census:
+            v = (census["census_data"]["homo_sapiens"].ms["RNA"].var
+                 .read(column_names=["feature_id", "feature_name", "feature_type", "feature_length"]).concat().to_pandas())
+        path.parent.mkdir(parents=True, exist_ok=True)
+        v.to_parquet(path, index=False)
+    v = pd.read_parquet(path)
+    ann = pd.DataFrame({"symbol": v["feature_name"].astype(str).to_numpy(), "biotype": v["feature_type"].astype(str).to_numpy(),
+                        "length": v["feature_length"].to_numpy()}, index=strip_version(v["feature_id"]))
+    return ann[~ann.index.duplicated()]
+
+
+def annotate(df: pd.DataFrame, ann: pd.DataFrame, cols: tuple[str, ...] = ("gene", "top_match")) -> pd.DataFrame:
+    """Add symbol and biotype for each Ensembl-ID column: `symbol`/`biotype` for "gene", `<col>_symbol`/`<col>_biotype`
+    for the others. IDs not in the table get empty strings."""
+    df = df.copy()
+    for col in cols:
+        if col not in df:
+            continue
+        ids = strip_version(df[col])
+        pre = "" if col == "gene" else f"{col}_"
+        for field_ in ("symbol", "biotype"):
+            df[pre + field_] = ann[field_].reindex(ids).fillna("").to_numpy()
+    return df
+
+
+def biotype_group(biotype: pd.Series) -> pd.Series:
+    """Coarse biotype classes for breakdowns: protein_coding, lncRNA, pseudogene (any *pseudogene), other."""
+    b = biotype.astype(str)
+    return pd.Series(np.select([b == "protein_coding", b == "lncRNA", b.str.endswith("pseudogene")],
+                               ["protein_coding", "lncRNA", "pseudogene"], "other"), index=biotype.index)
+
+
 def read_measurement(path: str | Path) -> ad.AnnData:
     a = ad.read_h5ad(path)
     a.var_names = strip_version(a.var_names)

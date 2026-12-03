@@ -89,3 +89,14 @@ def test_expression_bins_restrict_candidates():
     cal = np.random.default_rng(1).random(len(genes)) < 0.2
     r = retrieve(transform(a, "pearson")[0], transform(b, "pearson")[0], genes, cal, bins=bins)
     assert (r.per_gene["n_candidates"] == 60).all()
+
+
+def test_summary_reports_temperature_not_tau():
+    a, b, genes = _patterns(noise=0.3)
+    cal = np.random.default_rng(1).random(len(genes)) < 0.2
+    res = retrieve(transform(a, "spearman")[0], transform(b, "spearman")[0], genes, cal)
+    s = summarize(res)
+    assert "temperature" in s and "tau" not in s and s["temperature"] == res.temperature > 0
+    g = res.per_gene
+    assert (g["sim_top"] >= g["sim_true"] - 1e-6).all()          # the top match is at least as similar as the truth
+    assert ((g["rank"] == 0) == (g["top_match"] == g["gene"])).mean() > 0.95
