@@ -1,0 +1,37 @@
+hpa_tissue	sample_tissue	uberon_ids	note
+adipose tissue	adipose tissue	UBERON:0001013	
+adrenal gland	adrenal gland	UBERON:0002369	
+blood	blood	UBERON:0000178	
+bone marrow	bone marrow	UBERON:0002371	
+brain neurons	brain	UBERON:0000955	HPA brain neurons + non-neurons (same study) pooled into one tissue
+brain non-neurons	brain	UBERON:0000955	
+breast	breast	UBERON:0000310	
+colon	colon	UBERON:0001155	
+endometrium	endometrium	UBERON:0001295	
+epididymis	epididymis	UBERON:0001301	
+esophagus	esophagus	UBERON:0001043	
+eye	eye	UBERON:0000970	retina is more specific, so Census retina cells go to retina
+fallopian tube	fallopian tube	UBERON:0003889	
+heart muscle	heart	UBERON:0000948	whole heart: Census heart samples are chambers/septum, not 'myocardium'
+kidney	kidney	UBERON:0002113	
+liver	liver	UBERON:0002107	
+lung	lung	UBERON:0002048	
+lymph node	lymph node	UBERON:0000029	
+ovary	ovary	UBERON:0000992	
+pancreas	pancreas	UBERON:0001264	
+pituitary gland	pituitary gland	UBERON:0000007	
+placenta	placenta	UBERON:0001987;UBERON:0002450	placenta + decidua (HPA placenta dataset covers the maternal-fetal interface)
+prostate	prostate	UBERON:0002367	
+rectum	rectum	UBERON:0001052	
+retina	retina	UBERON:0000966	
+salivary gland	salivary gland	UBERON:0001044	
+skeletal muscle	skeletal muscle	UBERON:0001134;UBERON:0014892	skeletal muscle tissue + skeletal muscle organs (named muscles)
+skin	skin	UBERON:0002097	
+small intestine	small intestine	UBERON:0002108	
+spleen	spleen	UBERON:0002106	
+stomach	stomach	UBERON:0000945	
+testis	testis	UBERON:0000473	
+thymus	thymus	UBERON:0002370	
+tongue	tongue	UBERON:0001723	
+urinary bladder	urinary bladder	UBERON:0001255	
+vasculature	vasculature	UBERON:0002049	

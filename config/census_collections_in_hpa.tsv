@@ -1,0 +1,10 @@
+collection_id	collection_doi	hpa_tissues	collection_name
+e5f58829-1a66-40b5-a624-9046778e74f5	10.1126/science.abl4896	blood;bone marrow;eye;lung;lymph node;prostate;salivary gland;spleen;thymus;tongue;urinary bladder;vasculature	Tabula Sapiens
+283d65eb-dd53-496d-adb7-7570c7caa443	10.1126/science.add7046	brain neurons;brain non-neurons	Human Brain Cell Atlas v1.0 (Siletti 2023)
+bcb61471-2a44-4d00-a0af-ff085512674c	10.1038/s41586-023-05769-3	kidney	An atlas of healthy and injured cell states and niches in the human kidney (Lake 2023)
+4d74781b-8186-4c9a-b659-ff4dc4601d91	10.1186/s13059-019-1906-x	esophagus	scRNA-seq assessment of the human lung, spleen, and esophagus tissue stability after cold preservation (Madissoon 2019)
+a9254216-6cd8-4186-b32c-349363777584	10.1038/s41586-018-0698-6	placenta	Single-cell reconstruction of the early maternal-fetal interface in humans (Vento-Tormo 2018)
+bd5230f4-cd76-4d35-9ee5-89b3e7475659	10.1038/s41467-018-06318-7	liver	Single cell RNA sequencing of human liver reveals distinct intrahepatic macrophage populations (MacParland 2018)
+c353707f-09a4-4f12-92a0-cb741e57e5f0	10.1038/s42003-020-0922-4	skin	Single-cell transcriptomes of the human skin reveal age-related loss of fibroblast priming (Sole-Boldo 2020)
+1a486c4c-c115-4721-8c9f-f9f096e10857	10.1038/s41467-019-12780-8	retina	Single-cell transcriptomic atlas of the human retina identifies cell types associated with AMD (Menon 2019)
+ff668d5d-5b3f-49ee-a007-ff0664bf35ec	10.1084/jem.20191130	small intestine;rectum	Single-cell transcriptome analysis reveals differential nutrient absorption functions in human intestine (Wang Y 2020)

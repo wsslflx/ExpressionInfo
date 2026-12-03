@@ -1,0 +1,156 @@
+hpa_cell_type	cl_id	note
+adipocytes	CL:0000136	
+adrenal cortex cells	CL:0002097	
+adrenal medulla cells	CL:0000166	
+alveolar cells type 1	CL:0002062	
+alveolar cells type 2	CL:0002063	
+astrocytes	CL:0000127	
+b-cells	CL:0000236	
+basal keratinocytes	CL:0002187	
+basal prostatic cells	CL:0002341	
+basophils	CL:0000767	
+bergmann glia	CL:0000644	
+bone marrow mscs	CL:0002540	
+brain excitatory neurons	CL:0000679	glutamatergic neuron
+brain inhibitory neurons	CL:0000617	GABAergic neuron
+breast hormone-responsive cells	CL:4033058	
+breast lactating cells	CL:0002325	lactocyte
+breast myoepithelial cells	CL:0002324	
+breast secretory cells	CL:4033057	luminal adaptive secretory precursor
+cardiomyocytes	CL:0000746	
+cdcs	CL:0000990	
+cholangiocytes	CL:1000488	
+choroid plexus epithelial cells	CL:0000706	
+colonocytes	CL:0019036	
+cone photoreceptor cells	CL:0000573	
+conjunctival goblet cells		no specific CL term
+corticotrophs	CL:0000467	
+cytotrophoblasts	CL:2000060	placental villous trophoblast (Census uses no mononuclear-cytotrophoblast term)
+decidual stromal cells	CL:2000002	decidual cell
+differentiating spermatogonia	CL:0000020	pooled with undifferentiated spermatogonia
+distal convoluted tubule cells	CL:1000849	
+early primary spermatocytes	CL:0000017	spermatocyte; pooled with late (Census has no primary-spermatocyte term)
+early spermatids	CL:0000018	spermatid; pooled with late (Census has no early/late spermatid terms)
+endometrial ciliated cells	CL:4030040	
+endometrial glandular cells	CL:0009084	
+endometrial luminal cells	CL:4052050	
+endometrial secretory cells		no specific CL term
+endometrial stromal cells	CL:0002255	
+enteric stem cells	CL:0002250	
+enteric transient amplifying cells	CL:0009010	
+enterocytes	CL:0000584	
+enteroendocrine cells	CL:0000164	
+ependymal cells	CL:0000065	
+epididymal basal cells		no specific CL term
+epididymal clear cells		no specific CL term
+epididymal efferent duct absorptive cells		no specific CL term
+epididymal efferent duct ciliated cells		no specific CL term
+epididymal principal cells	CL:1001590	epididymis secretory cell
+erythrocyte progenitors	CL:0000038	
+erythrocytes	CL:0000232	
+esophageal apical cells	CL:0009096	pooled with suprabasal: non-keratinized squamous epithelial cell
+esophageal basal cells	CL:1000447	stratum germinativum
+esophageal suprabasal cells	CL:0009096	pooled with apical
+extravillous trophoblasts	CL:0008036	
+fallopian secretory cells	CL:4030006	
+fallopian tube ciliated cells	CL:4030007	
+fibro-adipogenic progenitors	CL:0009099	
+fibroblasts	CL:0000057	
+foveolar cells	CL:0002179	
+gastric chief cells	CL:0000155	peptic cell
+gastric progenitor cells	CL:0002183	stem cell of gastric gland
+goblet cells	CL:0000160	
+gonadotrophs	CL:0000437	
+granulosa cells	CL:0000501	
+hematopoietic stem cells	CL:0000037	
+hepatic stellate cells	CL:0000632	
+hepatocytes	CL:0000182	
+hofbauer cells	CL:3000001	
+innate lymphoid cells	CL:0001065	
+kupffer cells	CL:0000091	
+lacrimal acinar cells		no specific CL term
+lactotrophs	CL:0002311	
+late primary spermatocytes	CL:0000017	spermatocyte; pooled with early
+late spermatids	CL:0000018	spermatid; pooled with early
+leydig cells	CL:0000178	
+loop of henle epithelial cells	CL:1000909	
+lymphatic endothelial cells	CL:0002138	
+macrophages	CL:0000235	
+mast cells	CL:0000097	
+medullary thymic epithelial cells	CL:0002365	
+megakaryocyte progenitors	CL:0000553	
+megakaryocyte-erythroid progenitors	CL:0000050	
+megakaryocytes	CL:0000556	
+melanocytes	CL:0000148	
+mesothelial cells	CL:0000077	
+microglia	CL:0000129	
+migrating cytotrophoblasts		no specific CL term
+monocyte progenitors		no specific CL term
+monocytes	CL:0000576	
+mucous neck cells	CL:0002181	
+myonuclei	CL:0000188	cell of skeletal muscle (snRNA myonuclei)
+myosatellite cells	CL:0000594	
+müller glia	CL:0000636	
+neutrophil progenitors	CL:0000834	
+neutrophils	CL:0000775	
+nk-cells	CL:0000623	
+ocular epithelial cells		too vague to map
+oligodendrocyte progenitor cells	CL:0002453	
+oligodendrocytes	CL:0000128	
+oocytes	CL:0000023	
+other brain neurons	CL:0000540	CHECK: generic neuron; catches all brain neurons not glutamatergic/GABAergic
+ovarian stromal cells	CL:0002132	
+pancreatic acinar cells	CL:0002064	
+pancreatic duct cells	CL:0002079	
+pancreatic islet cells	CL:0008024	pancreatic endocrine cell
+paneth cells	CL:0000510	
+papillary tip epithelial cells	CL:1000597	
+parietal cells	CL:0000162	
+pdcs	CL:0000784	
+pericytes	CL:0000669	
+peritubular myoid cells	CL:0002481	
+pituicytes/fscs	CL:0000645	CHECK: pituicyte only; folliculostellate cells not included
+pituitary stem cells		no specific CL term
+plasma cells	CL:0000786	
+platelets	CL:0000233	
+podocytes	CL:0000653	
+prostatic club cells	CL:0000158	club cell (tissue restricts to prostate)
+prostatic glandular cells	CL:0002340	luminal cell of prostate epithelium
+prostatic hillock cells	CL:4030024	
+proximal tubule cells	CL:0002306	
+renal collecting duct intercalated cells	CL:0005010	
+renal collecting duct principal cells	CL:0005009	
+renal connecting tubule cells	CL:1000768	
+respiratory basal cells	CL:0002633	
+respiratory ciliated cells	CL:4030034	
+respiratory deuterosomal cells	CL:4033044	
+respiratory ionocytes	CL:0017000	
+respiratory secretory cells	CL:1000272	lung secretory cell
+retinal amacrine cells	CL:0000561	
+retinal bipolar cells	CL:0000748	
+retinal ganglion cells	CL:0000740	
+retinal horizontal cells	CL:0000745	
+retinal pigment epithelial cells	CL:0002586	
+rod photoreceptor cells	CL:0000604	
+salivary acinar cells	CL:0002623	
+salivary basal cells	CL:0020060	CHECK: basal duct cell of salivary gland
+salivary duct cells		no specific CL term
+salivary ionocytes	CL:0020065	
+salivary myoepithelial cells	CL:0020066	
+schwann cells	CL:0002573	
+sertoli cells	CL:0000216	
+smooth muscle cells	CL:0000192	
+somatotrophs	CL:0000295	
+submucosal glandular cells		tissue-specific gland types differ (esophagus vs lung)
+suprabasal keratinocytes	CL:4033013	
+syncytiotrophoblasts	CL:0000525	
+t-cells	CL:0000084	
+thymic myoid cells		no specific CL term
+thymocytes	CL:0000893	
+thyrotrophs	CL:0000476	
+transitional alveolar cells		no specific CL term
+tuft cells	CL:0002204	
+undifferentiated spermatogonia	CL:0000020	pooled with differentiating spermatogonia
+urothelial cells	CL:0000731	
+vascular endothelial cells	CL:0002139	
+vascular smooth muscle cells	CL:0000359	

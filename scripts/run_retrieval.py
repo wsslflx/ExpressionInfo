@@ -71,6 +71,9 @@ def main() -> None:
     ap.add_argument("--n-perm", type=int, default=20)
     ap.add_argument("--n-boot", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--tech-detection", default="rate", choices=["rate", "nonzero"],
+                    help="technical-only baseline: mean detection rate (rate), or share of samples with expression > 0 "
+                         "(nonzero: the same definition in atlases without a per-cell detection rate, e.g. HPA)")
     ap.add_argument("--out-dir", default=str(RESULTS))
     args = ap.parse_args()
     metrics = args.metric or list(METRICS)
@@ -86,8 +89,10 @@ def main() -> None:
     out = Path(args.out_dir); out.mkdir(parents=True, exist_ok=True)
 
     # technical-only baseline: does not depend on the metric
-    tech_a = np.column_stack([pair.a.mean(1), pair.frac_a.mean(1)])
-    tech_b = np.column_stack([pair.b.mean(1), pair.frac_b.mean(1)])
+    det_a, det_b = ((pair.frac_a, pair.frac_b) if args.tech_detection == "rate"
+                    else ((pair.a > 0).astype(np.float32), (pair.b > 0).astype(np.float32)))
+    tech_a = np.column_stack([pair.a.mean(1), det_a.mean(1)])
+    tech_b = np.column_stack([pair.b.mean(1), det_b.mean(1)])
     tech = summarize(retrieve(*technical_codes(tech_a, tech_b), pair.genes, cal_mask))
     print(f"technical only: top-1 {tech['top1']:.4f}, bits (CE) {tech['bits_ce']:.3f}")
 

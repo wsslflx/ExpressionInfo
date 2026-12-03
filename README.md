@@ -44,18 +44,59 @@ primary, 10x cells into samples = cell type x tissue, and keeps samples with eno
 | technical only | bits from overall mean expression and detection rate alone (the technical floor) |
 | by breadth / tau / expression | which genes carry their identity |
 
+## RQ1, step 2: HPA single cell type vs CELLxGENE Census
+
+Two different atlases measure the same cell type x tissue samples. HPA re-processed 36 published datasets (one per
+tissue) with one pipeline. 9 of these studies are also in Census (Tabula Sapiens, Siletti brain, Lake kidney, ...;
+see `config/census_collections_in_hpa.tsv`), so they are **removed from Census** and no study is on both sides.
+
+```bash
+# 1. Census terms -> HPA samples (ontology matching; small downloads, no cells read; seconds)
+python scripts/map_census_to_hpa.py
+# 2. HPA pseudobulk (downloads ~200 MB from proteinatlas.org)
+python scripts/build_hpa.py
+# 3. Census pseudobulk on the HPA samples, overlapping collections excluded, adults and children only (server)
+python scripts/build_pseudobulk.py --name census_hpa --hpa-maps data/processed --split none --exclude-prenatal \
+    --exclude-collections config/census_collections_in_hpa.tsv --min-cells 20 --min-donors 1
+# 4. common samples, genes (protein-coding) and normalisation; then retrieval as in step 1
+for level in celltype_tissue celltype; do
+  python scripts/prepare_pair.py --a data/processed/pseudobulk__hpa__all.h5ad \
+      --b data/processed/pseudobulk__census_hpa__all.h5ad --level $level --name hpa_vs_census__$level
+  python scripts/run_retrieval.py --a data/processed/pseudobulk__hpa_vs_census__${level}__A.h5ad \
+      --b data/processed/pseudobulk__hpa_vs_census__${level}__B.h5ad --name hpa_vs_census__$level --tech-detection nonzero
+done
+```
+
+Design:
+
+| choice | why |
+|---|---|
+| samples = HPA cell type x tissue, as CL term x tissue (`config/hpa_cell_types.tsv`, `config/hpa_tissues.tsv`, hand-curated) | HPA names are not ontology terms. HPA types sharing a CL term are pooled (e.g. early + late spermatids) |
+| Census cell -> sample: most specific matching HPA type **present in that tissue** (CL `is_a`), tissue via UBERON `is_a`/`part_of` | a Census "CD4 T cell" counts for HPA "t-cells"; restricting to the tissue's HPA types resolves most ambiguities; still-ambiguous terms are dropped, so no cell counts twice; coarser Census labels ("endothelial cell") are not pushed down |
+| expression = pooled log1p(CP10k) from summed counts, over the shared genes, in both atlases | HPA only provides cluster sums (a log of the mean); Census X is a mean of logs. Same gene universe = same library size definition. `--a-expr ncpm` uses HPA's own TMM-normalised nCPM instead |
+| two levels: `celltype_tissue` and `celltype` (summed over tissues) | the tissue level is closer to step 1; the cell type level is HPA's own main product and has more cells per sample |
+| min cells/donors applied after pooling, donors recounted from the donor table | HPA has no donor IDs: the donor minimum applies to Census only |
+| `--exclude-prenatal` | HPA is adult tissue; Census contains fetal atlases |
+| `--tech-detection nonzero` | HPA has no per-cell detection rate, so the technical baseline uses the share of samples with expression > 0 in both atlases |
+
+Not matchable: pituitary gland and epididymis (no Census tissue), and HPA types without a CL term (blank `cl_id`).
+For a within-Census reference on exactly these samples and genes, build with `--split collection` instead of
+`--split none` (name e.g. `census_hpa_ab`) and run `prepare_pair.py` on its `__A` and `__B` files.
+
 ## Layout
 
 ```
 src/expressioninfo/   data.py (I/O, alignment, gene properties)  retrieve.py (codes, retrieval)  info.py (bounds)
-scripts/              build_pseudobulk.py  run_retrieval.py
+                      pseudobulk.py (pooling, normalisation)  ontology.py (CL/UBERON matching)  hpa.py (HPA mapping)
+scripts/              build_pseudobulk.py  build_hpa.py  map_census_to_hpa.py  prepare_pair.py  run_retrieval.py
+config/               hand-curated HPA -> CL / UBERON maps, Census collections that overlap HPA
 tests/                synthetic checks
 data/raw, data/processed, results/   (gitignored)
 ```
 
 ## Next steps (RQ1)
 
-1. HPA single-cell types vs CELLxGENE (cross-atlas, cell types mapped to CL).
+1. ~~HPA single-cell types vs CELLxGENE~~ (step 2 above; to run on the server).
 2. Organ level: Bgee vs CELLxGENE aggregated to UBERON organs.
 3. Human vs mouse, 1:1 orthologs only.
 4. Paralog analysis of the confused gene pairs (feeds RQ3).
