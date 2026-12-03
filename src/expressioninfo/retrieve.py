@@ -61,8 +61,12 @@ def _block_scores(ca, cb, rows, true_idx, temperature, bins):
     return rank, log2q, n, top, t, s[r, top]
 
 
-def fit_temperature(ca, cb, true_idx, cal_rows, bins=None, grid=None) -> float:
-    """Temperature minimising the mean cross-entropy of the TRUE gene on the calibration genes only."""
+def fit_temperature(ca, cb, true_idx, cal_rows, bins=None, grid=None, max_cal_rows: int | None = None,
+                    seed: int = 0) -> float:
+    """Temperature minimising the mean cross-entropy of the TRUE gene on the calibration genes only.
+    `max_cal_rows` fits on a fixed random subset of the calibration genes (faster; for subsampling curves)."""
+    if max_cal_rows is not None and len(cal_rows) > max_cal_rows:
+        cal_rows = np.sort(np.random.default_rng(seed).choice(cal_rows, max_cal_rows, replace=False))
     grid = np.logspace(-3, 2, 61) if grid is None else grid
     s = (ca[cal_rows] @ cb.T).astype(np.float64)
     r = np.arange(len(cal_rows))
@@ -85,14 +89,14 @@ class RetrievalResult:
 
 
 def retrieve(ca: np.ndarray, cb: np.ndarray, genes: pd.Index, cal_mask: np.ndarray, true_idx: np.ndarray | None = None,
-             bins: np.ndarray | None = None, block: int = 1024) -> RetrievalResult:
+             bins: np.ndarray | None = None, block: int = 1024, max_cal_rows: int | None = None) -> RetrievalResult:
     """Query = row i of ca, candidates = all rows of cb, truth = row true_idx[i] (identity unless permuted for the
     null). The temperature is fitted on cal_mask genes; statistics are reported for the other (test) genes.
     `bins` (one label per gene) restricts each query's candidates to genes in the same bin as its true gene."""
     n = len(genes)
     true_idx = np.arange(n) if true_idx is None else np.asarray(true_idx)
     cal_rows, test_rows = np.flatnonzero(cal_mask), np.flatnonzero(~cal_mask)
-    temperature = fit_temperature(ca, cb, true_idx, cal_rows, bins)
+    temperature = fit_temperature(ca, cb, true_idx, cal_rows, bins, max_cal_rows=max_cal_rows)
     out = []
     for start in range(0, len(test_rows), block):
         rows = test_rows[start:start + block]

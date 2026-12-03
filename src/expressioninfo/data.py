@@ -66,6 +66,12 @@ def biotype_group(biotype: pd.Series) -> pd.Series:
                                ["protein_coding", "lncRNA", "pseudogene"], "other"), index=biotype.index)
 
 
+def gene_universe(ann: pd.DataFrame, biotype: str) -> pd.Index:
+    """Ensembl IDs of one coarse biotype group (protein_coding, lncRNA, pseudogene, other), e.g. to compare
+    experiments on the same genes."""
+    return ann.index[(biotype_group(ann["biotype"]) == biotype).to_numpy()]
+
+
 def read_measurement(path: str | Path) -> ad.AnnData:
     a = ad.read_h5ad(path)
     a.var_names = strip_version(a.var_names)

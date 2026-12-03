@@ -89,12 +89,37 @@ Not matchable: pituitary gland and epididymis (no Census tissue), and HPA types 
 For a within-Census reference on exactly these samples and genes, build with `--split collection` instead of
 `--split none` (name e.g. `census_hpa_ab`) and run `prepare_pair.py` on its `__A` and `__B` files.
 
+## Comparing experiments: bits vs number of samples
+
+Bits grow with the number of samples a pattern spans (Census A vs B: 675; HPA vs Census: a few hundred; organs:
+tens), so raw numbers from different experiments are not comparable. `run_sample_curve.py` recomputes the bound on
+random subsets of k samples (genes, calibration genes and candidates N fixed, so log2 N is the same at every k);
+`plot_sample_curves.py` overlays experiments and prints bits at common k, the number to compare.
+
+```bash
+python scripts/run_sample_curve.py --a data/processed/pseudobulk__census_ct_tissue__A.h5ad \
+    --b data/processed/pseudobulk__census_ct_tissue__B.h5ad --name census_ct_tissue_pc --biotype protein_coding
+python scripts/run_sample_curve.py ... --scheme group:tissue --name census_ct_tissue_by_tissue   # whole tissues
+python scripts/plot_sample_curves.py results/curve__census_ct_tissue_pc__spearman.parquet \
+    results/curve__hpa_vs_census__celltype_tissue__spearman.parquet --label census_vs_hpa --by-biotype
+```
+
+- Defaults: Spearman, k = 2, 5, 10, 20, 50, 100, 200, 400, all, 5 random subsets per k (~45 retrievals, est. ~1 h on
+  the server). The temperature is fitted on 1,000 calibration genes (`--max-cal-rows`, minimum 500: on synthetic data
+  this matches the full fit to < 0.001 bits, while 100 genes lost 0.9 bits).
+- `--biotype protein_coding` or `--genes` puts experiments on the same gene universe (HPA is protein-coding only).
+- The saturation fit (bits = B_inf k / (k + k_half), capped at log2 N) is only reported as `saturating: true` when
+  half-saturation lies inside the measured range; otherwise the asymptote is not identified and is flagged.
+- Check: the k = all point should reproduce `run_retrieval.py`'s observed bits for the same pair and seed.
+
 ## Layout
 
 ```
 src/expressioninfo/   data.py (I/O, alignment, gene properties)  retrieve.py (codes, retrieval)  info.py (bounds)
                       pseudobulk.py (pooling, normalisation)  ontology.py (CL/UBERON matching)  hpa.py (HPA mapping)
+                      report.py (breakdowns)  curves.py (bits vs number of samples)
 scripts/              build_pseudobulk.py  build_hpa.py  map_census_to_hpa.py  prepare_pair.py  run_retrieval.py
+                      annotate_results.py  run_sample_curve.py  plot_sample_curves.py
 config/               hand-curated HPA -> CL / UBERON maps, Census collections that overlap HPA
 tests/                synthetic checks
 data/raw, data/processed, results/   (gitignored)
